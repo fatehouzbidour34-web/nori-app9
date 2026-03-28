@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="NŌRI">
+<meta name="theme-color" content="#7AAB8C">
+<title>NŌRI</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --green:#7AAB8C;--green-light:#EBF4EE;--green-dark:#3D7A57;
+  --peach:#F2C4A8;--peach-light:#FDF0E6;
+  --bg:#FAF8F5;--card:#FFFFFF;--beige:#F0EDE7;
+  --text:#2E2E2A;--muted:#8B897F;--border:#E8E5DF;
+  --serif:'DM Serif Display',serif;--sans:'DM Sans',sans-serif;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-top: env(safe-area-inset-top, 0px);
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);font-family:var(--sans);color:var(--text)}
+
+/* SCREENS */
+.screen{display:none;flex-direction:column;height:100%;overflow:hidden}
+.screen.active{display:flex}
+
+/* ONBOARDING */
+#onboarding{background:var(--bg);padding:calc(var(--safe-top) + 40px) 28px 40px;justify-content:space-between}
+.ob-step{display:none;flex-direction:column;gap:16px;flex:1;justify-content:center}
+.ob-step.active{display:flex}
+.ob-logo{font-family:var(--serif);font-size:42px;color:var(--green);text-align:center;margin-bottom:8px}
+.ob-tagline{font-size:16px;color:var(--muted);text-align:center;line-height:1.6}
+.ob-h{font-family:var(--serif);font-size:28px;color:var(--text);line-height:1.3}
+.ob-sub{font-size:15px;color:var(--muted);line-height:1.6}
+.ob-options{display:flex;flex-direction:column;gap:10px}
+.ob-opt{padding:14px 18px;border-radius:14px;border:1.5px solid var(--border);background:var(--card);font-size:15px;font-weight:500;color:var(--text);cursor:pointer;text-align:left;transition:all .18s;font-family:var(--sans)}
+.ob-opt.selected{border-color:var(--green);background:var(--green-light);color:var(--green-dark)}
+.ob-input{padding:14px 18px;border-radius:14px;border:1.5px solid var(--border);background:var(--card);font-size:16px;font-family:var(--sans);color:var(--text);width:100%;outline:none}
+.ob-input:focus{border-color:var(--green)}
+.ob-dots{display:flex;gap:6px;justify-content:center;margin-bottom:24px}
+.ob-dot{width:6px;height:6px;border-radius:3px;background:var(--border);transition:all .3s}
+.ob-dot.active{width:20px;background:var(--green)}
+.btn-primary{background:var(--green);color:#fff;border:none;border-radius:14px;padding:16px;font-size:16px;font-weight:500;font-family:var(--sans);cursor:pointer;width:100%;transition:opacity .2s}
+.btn-primary:active{opacity:.85}
+.ob-leaf{font-size:48px;text-align:center;margin-bottom:8px}
+
+/* MAIN APP */
+#app{background:var(--bg)}
+.topbar{padding:calc(var(--safe-top) + 14px) 22px 0;display:flex;justify-content:space-between;align-items:flex-start;flex-shrink:0}
+.scroll-content{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 16px calc(90px + var(--safe-bottom))}
+.scroll-content::-webkit-scrollbar{display:none}
+
+/* TAB BAR */
+.tabbar{position:fixed;bottom:0;left:0;right:0;background:rgba(250,248,245,0.96);border-top:0.5px solid var(--border);display:flex;padding:10px 8px calc(var(--safe-bottom) + 8px);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);z-index:100}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:6px 4px;border-radius:12px;transition:background .15s}
+.tab:active{background:var(--beige)}
+.tab svg{width:22px;height:22px;stroke:var(--border);stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round;transition:stroke .2s}
+.tab span{font-size:10px;color:#C0BDB5;font-weight:500;transition:color .2s}
+.tab.active svg{stroke:var(--green)}
+.tab.active span{color:var(--green)}
+
+/* TAB PANELS */
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+
+/* CARDS */
+.card{background:var(--card);border-radius:20px;border:0.5px solid var(--border);padding:18px 18px;margin-bottom:14px}
+.card-beige{background:var(--beige);border-radius:20px;padding:18px;margin-bottom:14px}
+.card-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:500;margin-bottom:12px}
+.sec-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.see-all{font-size:12px;color:var(--green);font-weight:500;background:none;border:none;font-family:var(--sans);cursor:pointer;padding:0}
+
+/* GREETING */
+.greeting{font-family:var(--serif);font-size:24px;color:var(--text);margin:0}
+.greeting-sub{font-size:13px;color:var(--muted);margin:3px 0 0}
+.avatar{width:38px;height:38px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;font-size:15px;color:#fff;font-weight:500;flex-shrink:0}
+
+/* RINGS */
+.rings-row{display:flex;gap:10px}
+.ring-block{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px}
+.ring-wrap{position:relative;width:96px;height:96px}
+.ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring-val{font-size:16px;font-weight:500;color:var(--text);line-height:1}
+.ring-unit{font-size:10px;color:var(--muted)}
+.ring-name{font-size:12px;font-weight:500;color:var(--text)}
+.ring-goal{font-size:11px;color:var(--muted)}
+.ring-divider{width:1px;background:var(--beige);margin:10px 0;flex-shrink:0}
+
+/* MACROS */
+.macro-row{display:flex;gap:8px;margin-top:14px}
+.macro-chip{flex:1;padding:8px;border-radius:12px;background:var(--beige);text-align:center}
+.macro-v{font-size:14px;font-weight:500;color:var(--text);display:block}
+.macro-l{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+
+/* MEALS */
+.meal-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:0.5px solid var(--beige)}
+.meal-row:last-child{border-bottom:none}
+.meal-icon{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.meal-name{font-size:14px;font-weight:500;color:var(--text);margin:0}
+.meal-time{font-size:12px;color:var(--muted);margin:2px 0 0}
+.meal-kcal{font-size:13px;font-weight:500;color:var(--green);white-space:nowrap}
+.add-btn{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;border:1.5px dashed #B8D4C2;background:transparent;cursor:pointer;width:100%;margin-top:10px;color:var(--green);font-size:14px;font-family:var(--sans);font-weight:500}
+.add-icon{width:24px;height:24px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;line-height:1}
+
+/* TIP */
+.tip-card{background:var(--green);border-radius:20px;padding:18px;display:flex;gap:12px;margin-bottom:14px}
+.tip-text{font-size:14px;color:#fff;line-height:1.5;margin:0}
+.tip-label{font-size:10px;color:rgba(255,255,255,.65);text-transform:uppercase;letter-spacing:.08em;font-weight:500;margin-bottom:4px}
+
+/* HYDRATION */
+.water-grid{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.w-dot{width:32px;height:40px;border-radius:16px;border:1.5px solid #B8D4C2;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;transition:all .2s}
+.w-dot.filled{background:var(--green);border-color:var(--green)}
+
+/* STEPS */
+.steps-big{font-size:32px;font-weight:500;color:var(--text);margin:4px 0}
+.steps-bar-bg{height:10px;background:var(--beige);border-radius:5px;margin:10px 0 4px;overflow:hidden}
+.steps-bar-fill{height:100%;border-radius:5px;background:var(--peach);transition:width 1s ease}
+.steps-msg{font-size:13px;color:var(--green);font-weight:500;margin-top:6px}
+
+/* RECIPE */
+.recipe-card{background:var(--card);border-radius:20px;border:0.5px solid var(--border);padding:16px;margin-bottom:12px;display:flex;gap:14px;align-items:center}
+.recipe-thumb{width:64px;height:64px;border-radius:14px;background:var(--beige);display:flex;align-items:center;justify-content:center;font-size:30px;flex-shrink:0}
+.recipe-name{font-size:15px;font-weight:500;color:var(--text);margin:0 0 4px}
+.recipe-meta{font-size:12px;color:var(--muted);margin:0 0 8px}
+.tag{font-size:11px;padding:3px 9px;border-radius:8px;font-weight:500;margin-right:5px}
+.tag-green{background:var(--green-light);color:var(--green-dark)}
+.tag-peach{background:var(--peach-light);color:#A05C1A}
+
+/* INGREDIENT INPUT */
+.ing-input-wrap{display:flex;gap:8px;margin-bottom:14px}
+.ing-input{flex:1;padding:12px 16px;border-radius:14px;border:1.5px solid var(--border);background:var(--card);font-size:15px;font-family:var(--sans);color:var(--text);outline:none}
+.ing-input:focus{border-color:var(--green)}
+.ing-add-btn{padding:12px 16px;border-radius:14px;background:var(--green);border:none;color:#fff;font-size:15px;font-weight:500;font-family:var(--sans);cursor:pointer}
+.tags-wrap{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.ing-tag{padding:7px 14px;border-radius:20px;background:var(--green-light);color:var(--green-dark);font-size:13px;font-weight:500;cursor:pointer;border:none;font-family:var(--sans)}
+.ing-tag::after{content:' ×'}
+.filter-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:16px}
+.filter-row::-webkit-scrollbar{display:none}
+.filter-btn{padding:8px 16px;border-radius:20px;border:1.5px solid var(--border);background:var(--card);font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;white-space:nowrap;font-family:var(--sans);flex-shrink:0}
+.filter-btn.active{background:var(--green);border-color:var(--green);color:#fff}
+
+/* LOG MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:200;display:none;align-items:flex-end}
+.modal-overlay.open{display:flex}
+.modal-sheet{background:var(--bg);border-radius:24px 24px 0 0;padding:20px 20px calc(var(--safe-bottom) + 20px);width:100%;max-height:80vh;overflow-y:auto}
+.modal-handle{width:36px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 20px}
+.modal-title{font-family:var(--serif);font-size:22px;color:var(--text);margin-bottom:16px}
+.search-input{width:100%;padding:14px 16px;border-radius:14px;border:1.5px solid var(--border);background:var(--card);font-size:15px;font-family:var(--sans);color:var(--text);outline:none;margin-bottom:14px}
+.search-input:focus{border-color:var(--green)}
+.food-item{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:0.5px solid var(--beige)}
+.food-item:last-child{border-bottom:none}
+.food-n{font-size:14px;font-weight:500;color:var(--text)}
+.food-k{font-size:13px;color:var(--muted)}
+.food-add{background:var(--green);border:none;color:#fff;border-radius:10px;padding:6px 14px;font-size:13px;font-weight:500;font-family:var(--sans);cursor:pointer}
+
+/* PROFILE */
+.profile-header{text-align:center;padding:20px 0 10px}
+.profile-avatar{width:72px;height:72px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;font-size:28px;color:#fff;font-weight:500;margin:0 auto 12px}
+.profile-name{font-family:var(--serif);font-size:24px;color:var(--text)}
+.profile-goal{font-size:14px;color:var(--muted);margin-top:4px}
+.pref-row{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:0.5px solid var(--beige)}
+.pref-row:last-child{border-bottom:none}
+.pref-label{font-size:15px;color:var(--text)}
+.pref-val{font-size:14px;color:var(--muted)}
+.toggle{width:44px;height:26px;border-radius:13px;border:none;cursor:pointer;position:relative;transition:background .2s;flex-shrink:0}
+.toggle.on{background:var(--green)}
+.toggle.off{background:var(--border)}
+.toggle::after{content:'';position:absolute;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .2s}
+.toggle.on::after{left:21px}
+.toggle.off::after{left:3px}
+
+/* MACROS LEARN */
+.macro-learn-tab{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:16px}
+.macro-learn-tab::-webkit-scrollbar{display:none}
+.ml-btn{padding:8px 16px;border-radius:20px;border:1.5px solid var(--border);background:var(--card);font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;white-space:nowrap;font-family:var(--sans);flex-shrink:0}
+.ml-btn.active{color:#fff;border-color:transparent}
+.ml-panel{display:none}
+.ml-panel.active{display:block}
+.ml-header{border-radius:16px;padding:16px;margin-bottom:14px}
+.ml-title{font-size:20px;font-weight:500;margin:0 0 6px}
+.ml-analogy{font-size:14px;line-height:1.6;color:var(--text)}
+.food-pills{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.food-pill{padding:6px 12px;border-radius:20px;font-size:13px;font-weight:500;border:0.5px solid var(--border);background:var(--beige);color:var(--text)}
+.role-mini{display:flex;gap:10px;margin:12px 0}
+.role-mini-card{flex:1;padding:12px;border-radius:12px;background:var(--card);border:0.5px solid var(--border);font-size:12px;color:var(--muted);line-height:1.4}
+.role-mini-title{font-size:13px;font-weight:500;color:var(--text);margin-bottom:4px}
+
+/* WEEK BAR CHART */
+.week-bars{display:flex;gap:4px;align-items:flex-end;height:60px;margin:12px 0 4px}
+.w-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.w-bar{width:100%;border-radius:4px;background:var(--green-light);transition:height .5s}
+.w-bar.today{background:var(--green)}
+.w-day{font-size:10px;color:var(--muted)}
+
+/* REMINDER */
+.reminder-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:0.5px solid var(--beige)}
+.reminder-row:last-child{border-bottom:none}
+.reminder-icon{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.reminder-name{font-size:14px;font-weight:500;color:var(--text);margin:0}
+.reminder-time{font-size:12px;color:var(--muted);margin:2px 0 0}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.card,.card-beige,.tip-card,.recipe-card{animation:fadeUp .3s ease both}
+
+/* SECTION TITLE */
+.section-title{font-family:var(--serif);font-size:20px;color:var(--text);margin:4px 0 16px}
+</style>
+</head>
+<body>
+
+<!-- ONBOARDING -->
+<div id="onboarding" class="screen active">
+  <!-- Step 1 -->
+  <div class="ob-step active" id="ob1">
+    <div style="text-align:center">
+      <div class="ob-leaf">🌿</div>
+      <div class="ob-logo">NŌRI</div>
+      <p class="ob-tagline">Ton compagnon nutrition.<br>Bienveillant. Simple. Sans obsession.</p>
+    </div>
+    <div style="background:var(--green-light);border-radius:16px;padding:18px">
+      <p style="font-size:14px;color:var(--green-dark);line-height:1.6;text-align:center">"Mange mieux. Bouge plus.<br>Sans y penser."</p>
+    </div>
+  </div>
+  <!-- Step 2 -->
+  <div class="ob-step" id="ob2">
+    <div>
+      <p class="ob-h">Comment tu t'appelles ? 👋</p>
+      <p class="ob-sub" style="margin:8px 0 20px">Pour personnaliser ton expérience.</p>
+      <input class="ob-input" id="nameInput" type="text" placeholder="Ton prénom…" maxlength="20">
+    </div>
+  </div>
+  <!-- Step 3 -->
+  <div class="ob-step" id="ob3">
+    <div>
+      <p class="ob-h">Quel est ton objectif principal ?</p>
+      <p class="ob-sub" style="margin:8px 0 20px">Choisis ce qui te correspond le mieux.</p>
+      <div class="ob-options" id="goalOpts">
+        <button class="ob-opt" data-val="manger-mieux">🥗 Manger plus sainement au quotidien</button>
+        <button class="ob-opt" data-val="energie">⚡ Avoir plus d'énergie</button>
+        <button class="ob-opt" data-val="equilibre">⚖️ Trouver l'équilibre sans me priver</button>
+        <button class="ob-opt" data-val="poids">🎯 Gérer mon poids sereinement</button>
+      </div>
+    </div>
+  </div>
+  <!-- Step 4 -->
+  <div class="ob-step" id="ob4">
+    <div>
+      <p class="ob-h">Ton alimentation en ce moment ?</p>
+      <p class="ob-sub" style="margin:8px 0 20px">Pas de jugement — juste pour mieux t'aider.</p>
+      <div class="ob-options" id="dietOpts">
+        <button class="ob-opt" data-val="tout">🍗 Je mange de tout</button>
+        <button class="ob-opt" data-val="vege">🥦 Végétarien(ne)</button>
+        <button class="ob-opt" data-val="vegan">🌱 Vegan</button>
+        <button class="ob-opt" data-val="sans-gluten">🌾 Sans gluten</button>
+      </div>
+    </div>
+  </div>
+  <!-- Step 5 -->
+  <div class="ob-step" id="ob5">
+    <div style="text-align:center">
+      <div style="font-size:56px;margin-bottom:16px">✨</div>
+      <p class="ob-h" style="text-align:center">C'est parti, <span id="ob-name-display">toi</span> !</p>
+      <p class="ob-sub" style="text-align:center;margin-top:12px">NŌRI est prêt à t'accompagner.<br>Un petit pas à la fois.</p>
+    </div>
+    <div style="background:var(--green-light);border-radius:16px;padding:16px;margin-top:16px">
+      <p style="font-size:14px;color:var(--green-dark);line-height:1.6">🌿 Rappel doux : il n'y a pas de "parfait". Juste des petites décisions qui s'accumulent.</p>
+    </div>
+  </div>
+
+  <div>
+    <div class="ob-dots">
+      <div class="ob-dot active" id="dot1"></div>
+      <div class="ob-dot" id="dot2"></div>
+      <div class="ob-dot" id="dot3"></div>
+      <div class="ob-dot" id="dot4"></div>
+      <div class="ob-dot" id="dot5"></div>
+    </div>
+    <button class="btn-primary" id="obNext">Commencer</button>
+    <p id="obSkip" style="text-align:center;margin-top:14px;font-size:13px;color:var(--muted);cursor:pointer">Passer l'introduction →</p>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app" class="screen">
+  <div class="topbar" id="mainTopbar">
+    <div>
+      <p class="greeting" id="greetingText">Bonjour 🌿</p>
+      <p class="greeting-sub" id="greetingDate"></p>
+    </div>
+    <div class="avatar" id="mainAvatar">N</div>
+  </div>
+
+  <div class="scroll-content">
+    <!-- HOME PANEL -->
+    <div class="tab-panel active" id="panel-home">
+      <!-- Rings -->
+      <div class="card">
+        <div class="card-label">Aujourd'hui</div>
+        <div class="rings-row">
+          <div class="ring-block">
+            <div class="ring-wrap">
+              <svg width="96" height="96" viewBox="0 0 96 96">
+                <circle cx="48" cy="48" r="38" fill="none" stroke="#F0EDE7" stroke-width="9"/>
+                <circle cx="48" cy="48" r="38" fill="none" stroke="#7AAB8C" stroke-width="9"
+                  stroke-linecap="round" stroke-dasharray="238.8"
+                  id="calRing" stroke-dashoffset="238.8"
+                  transform="rotate(-90 48 48)"/>
+              </svg>
+              <div class="ring-center">
+                <span class="ring-val" id="calVal">0</span>
+                <span class="ring-unit">kcal</span>
+              </div>
+            </div>
+            <div class="ring-name">Calories</div>
+            <div class="ring-goal">sur <span id="calGoal">1800</span> kcal</div>
+          </div>
+          <div class="ring-divider"></div>
+          <div class="ring-block">
+            <div class="ring-wrap">
+              <svg width="96" height="96" viewBox="0 0 96 96">
+                <circle cx="48" cy="48" r="38" fill="none" stroke="#F0EDE7" stroke-width="9"/>
+                <circle cx="48" cy="48" r="38" fill="none" stroke="#F2C4A8" stroke-width="9"
+                  stroke-linecap="round" stroke-dasharray="238.8"
+                  id="stepsRing" stroke-dashoffset="238.8"
+                  transform="rotate(-90 48 48)"/>
+              </svg>
+              <div class="ring-center">
+                <span class="ring-val" id="stepsVal">0</span>
+                <span class="ring-unit">pas</span>
+              </div>
+            </div>
+            <div class="ring-name">Pas</div>
+            <div class="ring-goal">obj. <span id="stepsGoal">8000</span></div>
+          </div>
+        </div>
+        <div class="macro-row">
+          <div class="macro-chip"><span class="macro-v" id="macroP">0g</span><span class="macro-l">Protéines</span></div>
+          <div class="macro-chip"><span class="macro-v" id="macroG">0g</span><span class="macro-l">Glucides</span></div>
+          <div class="macro-chip"><span class="macro-v" id="macroL">0g</span><span class="macro-l">Lipides</span></div>
+        </div>
+      </div>
+
+      <!-- Meals -->
+      <div class="card">
+        <div class="sec-header">
+          <span class="card-label" style="margin-bottom:0">Repas du jour</span>
+          <button class="see-all" onclick="switchTab('nutrition')">Voir tout</button>
+        </div>
+        <div id="mealsList"></div>
+        <button class="add-btn" onclick="openLogModal()">
+          <div class="add-icon">+</div>
+          Ajouter un repas
+        </button>
+      </div>
+
+      <!-- Hydration -->
+      <div class="card-beige">
+        <div class="sec-header">
+          <span class="card-label" style="margin-bottom:0">Hydratation</span>
+          <span id="waterCount" style="font-size:13px;color:var(--muted)">0/8 verres</span>
+        </div>
+        <div class="water-grid" id="waterGrid"></div>
+      </div>
+
+      <!-- Tip -->
+      <div class="tip-card">
+        <div style="font-size:22px;flex-shrink:0">🌿</div>
+        <div>
+          <div class="tip-label">Conseil du jour</div>
+          <p class="tip-text" id="tipText"></p>
+        </div>
+      </div>
+
+      <!-- Steps -->
+      <div class="card">
+        <div class="sec-header">
+          <span class="card-label" style="margin-bottom:0">Activité</span>
+          <button class="see-all" onclick="switchTab('activity')">Détails</button>
+        </div>
+        <div class="steps-big" id="homSteps">0 pas</div>
+        <div class="steps-bar-bg"><div class="steps-bar-fill" id="stepsBarHome" style="width:0%"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:4px"><span>0</span><span>8 000</span></div>
+        <p class="steps-msg" id="stepsMsg">Commence ta journée avec quelques pas !</p>
+      </div>
+
+      <!-- Recipe suggest -->
+      <div class="card">
+        <div class="sec-header">
+          <span class="card-label" style="margin-bottom:0">Idée recette ce soir</span>
+          <button class="see-all" onclick="switchTab('recipes')">Plus →</button>
+        </div>
+        <div style="display:flex;gap:14px;align-items:center">
+          <div style="width:60px;height:60px;border-radius:14px;background:var(--beige);display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0">🍝</div>
+          <div>
+            <p style="font-size:15px;font-weight:500;color:var(--text);margin:0 0 4px">Pâtes courgette ricotta</p>
+            <p style="font-size:12px;color:var(--muted);margin:0 0 8px">18 min · 480 kcal · 4 ingrédients</p>
+            <div><span class="tag tag-green">Léger</span><span class="tag tag-peach">Rapide</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NUTRITION PANEL -->
+    <div class="tab-panel" id="panel-nutrition">
+      <p class="section-title">Nutrition</p>
+
+      <div class="card">
+        <div class="card-label">Calories aujourd'hui</div>
+        <div style="font-size:36px;font-weight:500;color:var(--text)" id="nutCalBig">0 <span style="font-size:16px;color:var(--muted)">kcal</span></div>
+        <div class="steps-bar-bg" style="margin:10px 0 4px"><div class="steps-bar-fill" id="calBar" style="width:0%;background:var(--green)"></div></div>
+        <p style="font-size:12px;color:var(--muted)">Objectif : <span id="nutCalGoal">1800</span> kcal</p>
+        <div class="macro-row" style="margin-top:14px">
+          <div class="macro-chip"><span class="macro-v" id="nutP">0g</span><span class="macro-l">Protéines</span></div>
+          <div class="macro-chip"><span class="macro-v" id="nutG">0g</span><span class="macro-l">Glucides</span></div>
+          <div class="macro-chip"><span class="macro-v" id="nutL">0g</span><span class="macro-l">Lipides</span></div>
+        </div>
+      </div>
+
+      <!-- Week chart -->
+      <div class="card">
+        <div class="card-label">Cette semaine</div>
+        <div class="week-bars" id="weekBars"></div>
+        <div style="display:flex;gap:4px" id="weekLabels"></div>
+      </div>
+
+      <!-- Meals list -->
+      <div class="card">
+        <div class="sec-header">
+          <span class="card-label" style="margin-bottom:0">Repas du jour</span>
+        </div>
+        <div id="nutMealsList"></div>
+        <button class="add-btn" onclick="openLogModal()" style="margin-top:10px">
+          <div class="add-icon">+</div>
+          Ajouter un repas
+        </button>
+      </div>
+
+      <!-- Learn macros -->
+      <div class="card">
+        <div class="card-label">Comprendre mon assiette</div>
+        <div class="macro-learn-tab" id="learnTabs">
+          <button class="ml-btn active" style="background:#7AAB8C;border-color:#7AAB8C;color:#fff" data-ml="p">Protéines</button>
+          <button class="ml-btn" data-ml="g">Glucides</button>
+          <button class="ml-btn" data-ml="l">Lipides</button>
+          <button class="ml-btn" data-ml="f">Fibres</button>
+          <button class="ml-btn" data-ml="m">Vitamines</button>
+        </div>
+
+        <div class="ml-panel active" id="ml-p">
+          <div class="ml-header" style="background:#EBF4EE">
+            <p class="ml-title" style="color:#3D7A57">Protéines 💪</p>
+            <p class="ml-analogy" style="color:#3D7A57">Les briques de construction — réparent tes muscles, rassasient longtemps, stabilisent l'énergie.</p>
+          </div>
+          <div class="food-pills"><span class="food-pill">🥚 Œufs</span><span class="food-pill">🐔 Poulet</span><span class="food-pill">🐟 Saumon</span><span class="food-pill">🫘 Lentilles</span><span class="food-pill">🥛 Yaourt grec</span><span class="food-pill">🌰 Amandes</span></div>
+          <p style="font-size:13px;color:var(--muted)">Objectif : ~1,2–1,6g par kg de poids corporel/jour</p>
+        </div>
+        <div class="ml-panel" id="ml-g">
+          <div class="ml-header" style="background:#FDF0E6">
+            <p class="ml-title" style="color:#A05C1A">Glucides ⚡</p>
+            <p class="ml-analogy" style="color:#A05C1A">L'essence du corps. Préfère les "lents" (avoine, riz complet) aux "rapides" (sucre blanc, sodas).</p>
+          </div>
+          <div class="food-pills"><span class="food-pill">🌾 Avoine</span><span class="food-pill">🍠 Patate douce</span><span class="food-pill">🍚 Riz complet</span><span class="food-pill">🍌 Banane</span><span class="food-pill">🫘 Pois chiches</span></div>
+          <p style="font-size:13px;color:var(--muted)">Représentent environ 45–55% de ton apport calorique total.</p>
+        </div>
+        <div class="ml-panel" id="ml-l">
+          <div class="ml-header" style="background:#E8EFF7">
+            <p class="ml-title" style="color:#3A5E85">Lipides 🫒</p>
+            <p class="ml-analogy" style="color:#3A5E85">Pas l'ennemi ! Les bonnes graisses fabriquent tes hormones et transportent les vitamines A, D, E, K.</p>
+          </div>
+          <div class="food-pills"><span class="food-pill">🫒 Huile olive</span><span class="food-pill">🥑 Avocat</span><span class="food-pill">🌰 Noix</span><span class="food-pill">🐟 Sardines</span><span class="food-pill">🫘 Graines chia</span></div>
+          <p style="font-size:13px;color:var(--muted)">Environ 30% de l'apport calorique — à ne surtout pas supprimer.</p>
+        </div>
+        <div class="ml-panel" id="ml-f">
+          <div class="ml-header" style="background:#F0ECF8">
+            <p class="ml-title" style="color:#6040A0">Fibres 🥦</p>
+            <p class="ml-analogy" style="color:#6040A0">Le service de nettoyage intestinal — elles régulent la glycémie, nourrissent les bonnes bactéries et rassasient.</p>
+          </div>
+          <div class="food-pills"><span class="food-pill">🥦 Brocoli</span><span class="food-pill">🍎 Pomme</span><span class="food-pill">🫘 Lentilles</span><span class="food-pill">🥕 Carottes</span><span class="food-pill">🍓 Framboises</span></div>
+          <p style="font-size:13px;color:var(--muted)">Objectif : 25–30g/jour. La plupart des gens en consomment 2x moins.</p>
+        </div>
+        <div class="ml-panel" id="ml-m">
+          <div class="ml-header" style="background:#F7EFE8">
+            <p class="ml-title" style="color:#8B5A30">Vitamines & minéraux ✨</p>
+            <p class="ml-analogy" style="color:#8B5A30">Les outils invisibles. Vitamine D, fer, magnésium, oméga-3 — souvent les vrais coupables quand tu te sens à plat.</p>
+          </div>
+          <div class="role-mini">
+            <div class="role-mini-card"><div class="role-mini-title">☀️ Vit. D</div>Immunité, os, moral. Essentielle en hiver.</div>
+            <div class="role-mini-card"><div class="role-mini-title">🩸 Fer</div>Énergie, oxygène. Fréquente chez les femmes.</div>
+          </div>
+          <div class="role-mini">
+            <div class="role-mini-card"><div class="role-mini-title">🦴 Magnésium</div>Sommeil, muscles, stress.</div>
+            <div class="role-mini-card"><div class="role-mini-title">🧠 Oméga-3</div>Cerveau, humeur, inflammation.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACTIVITY PANEL -->
+    <div class="tab-panel" id="panel-activity">
+      <p class="section-title">Activité</p>
+      <div class="card" style="text-align:center;padding:28px 18px">
+        <div class="ring-wrap" style="margin:0 auto 14px">
+          <svg width="96" height="96" viewBox="0 0 96 96">
+            <circle cx="48" cy="48" r="38" fill="none" stroke="#F0EDE7" stroke-width="9"/>
+            <circle cx="48" cy="48" r="38" fill="none" stroke="#F2C4A8" stroke-width="9"
+              stroke-linecap="round" stroke-dasharray="238.8"
+              id="actStepsRing" stroke-dashoffset="238.8"
+              transform="rotate(-90 48 48)"/>
+          </svg>
+          <div class="ring-center">
+            <span class="ring-val" id="actStepsVal" style="font-size:20px">0</span>
+            <span class="ring-unit">pas</span>
+          </div>
+        </div>
+        <p style="font-size:28px;font-weight:500;color:var(--text);margin:0" id="actStepsBig">0 pas</p>
+        <p style="font-size:14px;color:var(--muted);margin:6px 0 0">Objectif : 8 000 pas</p>
+        <p class="steps-msg" id="actMsg" style="margin-top:10px"></p>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Cette semaine</div>
+        <div class="week-bars" id="actWeekBars"></div>
+        <div style="display:flex;gap:4px" id="actWeekLabels"></div>
+      </div>
+
+      <div class="card-beige">
+        <p style="font-size:14px;color:var(--text);line-height:1.6">🌿 Le mouvement, c'est du bien-être — pas une punition. Même 10 minutes de marche après le dîner font une vraie différence.</p>
+      </div>
+
+      <!-- Manual steps entry -->
+      <div class="card">
+        <div class="card-label">Ajuster mes pas manuellement</div>
+        <div style="display:flex;gap:10px;align-items:center">
+          <input type="number" id="stepsInput" placeholder="ex: 6000" style="flex:1;padding:12px 14px;border-radius:12px;border:1.5px solid var(--border);background:var(--card);font-size:15px;font-family:var(--sans);color:var(--text);outline:none" min="0" max="50000">
+          <button onclick="saveSteps()" style="padding:12px 18px;border-radius:12px;background:var(--green);border:none;color:#fff;font-size:14px;font-weight:500;font-family:var(--sans);cursor:pointer">Sauver</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RECIPES PANEL -->
+    <div class="tab-panel" id="panel-recipes">
+      <p class="section-title">Recettes</p>
+      <div class="card">
+        <div class="card-label">Qu'est-ce que t'as dans ton frigo ?</div>
+        <div class="ing-input-wrap">
+          <input class="ing-input" id="ingInput" placeholder="Ex : poulet, courgette…" type="text">
+          <button class="ing-add-btn" onclick="addIngredient()">+</button>
+        </div>
+        <div class="tags-wrap" id="ingTags"></div>
+      </div>
+
+      <div class="filter-row" id="filterRow">
+        <button class="filter-btn active" data-f="all">Tout</button>
+        <button class="filter-btn" data-f="rapide">⏱ Rapide</button>
+        <button class="filter-btn" data-f="proteine">💪 Protéiné</button>
+        <button class="filter-btn" data-f="leger">🌿 Léger</button>
+        <button class="filter-btn" data-f="diner">🌙 Dîner</button>
+        <button class="filter-btn" data-f="lunch">☀️ Lunch</button>
+      </div>
+
+      <div id="recipesList"></div>
+    </div>
+
+    <!-- PROFILE PANEL -->
+    <div class="tab-panel" id="panel-profile">
+      <div class="profile-header">
+        <div class="profile-avatar" id="profileAvatar">N</div>
+        <p class="profile-name" id="profileName">NŌRI</p>
+        <p class="profile-goal" id="profileGoal">Manger mieux au quotidien</p>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <div class="card-label">Objectifs</div>
+        <div class="pref-row">
+          <span class="pref-label">Calories par jour</span>
+          <span class="pref-val" id="prefCal">1800 kcal</span>
+        </div>
+        <div class="pref-row">
+          <span class="pref-label">Objectif de pas</span>
+          <span class="pref-val">8 000 pas</span>
+        </div>
+        <div class="pref-row">
+          <span class="pref-label">Verres d'eau</span>
+          <span class="pref-val">8 verres</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Rappels</div>
+        <div class="reminder-row">
+          <div class="reminder-icon" style="background:#E8EFF7">💧</div>
+          <div style="flex:1"><p class="reminder-name">Hydratation</p><p class="reminder-time">Toutes les 2h</p></div>
+          <button class="toggle on" id="toggleWater" onclick="toggleReminder('water')"></button>
+        </div>
+        <div class="reminder-row">
+          <div class="reminder-icon" style="background:#EBF4EE">🍽️</div>
+          <div style="flex:1"><p class="reminder-name">Repas</p><p class="reminder-time">8h, 12h, 19h</p></div>
+          <button class="toggle on" id="toggleMeal" onclick="toggleReminder('meal')"></button>
+        </div>
+        <div class="reminder-row">
+          <div class="reminder-icon" style="background:#FDF0E6">👟</div>
+          <div style="flex:1"><p class="reminder-name">Marche</p><p class="reminder-time">Après 2h assis(e)</p></div>
+          <button class="toggle off" id="toggleWalk" onclick="toggleReminder('walk')"></button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Mon alimentation</div>
+        <div class="pref-row">
+          <span class="pref-label">Régime alimentaire</span>
+          <span class="pref-val" id="prefDiet">Tout</span>
+        </div>
+      </div>
+
+      <div style="text-align:center;padding:20px 0">
+        <p style="font-size:12px;color:var(--muted)">NŌRI v1.0 · Fait avec 🌿 pour toi</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB BAR -->
+  <div class="tabbar">
+    <div class="tab active" data-tab="home" onclick="switchTab('home')">
+      <svg viewBox="0 0 24 24"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1h-5v-5H9v5H4a1 1 0 01-1-1V9.5z"/></svg>
+      <span>Accueil</span>
+    </div>
+    <div class="tab" data-tab="nutrition" onclick="switchTab('nutrition')">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l2.5 2.5"/></svg>
+      <span>Nutrition</span>
+    </div>
+    <div class="tab" data-tab="activity" onclick="switchTab('activity')">
+      <svg viewBox="0 0 24 24"><path d="M13 4s1 2-1 4-4 1-5 3 1 4 3 4 3-2 5-2 4 2 4 2"/><path d="M5 19s2-2 4 0 4-2 6-2 4 2 4 2"/></svg>
+      <span>Activité</span>
+    </div>
+    <div class="tab" data-tab="recipes" onclick="switchTab('recipes')">
+      <svg viewBox="0 0 24 24"><path d="M12 3C8 3 5 6 5 9c0 4 4 7 7 10 3-3 7-6 7-10 0-3-3-6-7-6z"/><circle cx="12" cy="9" r="2"/></svg>
+      <span>Recettes</span>
+    </div>
+    <div class="tab" data-tab="profile" onclick="switchTab('profile')">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M6 20c0-3 2.7-5 6-5s6 2 6 5"/></svg>
+      <span>Profil</span>
+    </div>
+  </div>
+</div>
+
+<!-- LOG MODAL -->
+<div class="modal-overlay" id="logModal" onclick="closeModalOutside(event)">
+  <div class="modal-sheet" id="modalSheet">
+    <div class="modal-handle"></div>
+    <p class="modal-title">Ajouter un repas</p>
+    <input class="search-input" id="foodSearch" placeholder="Chercher un aliment…" oninput="filterFoods()" type="search">
+    <div id="foodItems"></div>
+  </div>
+</div>
+
+<script>
+const FOODS = [
+  {n:'Œuf entier',k:70,p:6,g:0,l:5},{n:'Blanc de poulet (100g)',k:165,p:31,g:0,l:4},
+  {n:'Saumon (100g)',k:208,p:20,g:0,l:13},{n:'Lentilles cuites (150g)',k:174,p:13,g:28,l:1},
+  {n:'Yaourt grec (170g)',k:100,p:17,g:6,l:1},{n:'Avoine (50g)',k:190,p:7,g:32,l:3},
+  {n:'Banane',k:89,p:1,g:23,l:0},{n:'Pomme',k:52,p:0,g:14,l:0},
+  {n:'Avocat demi',k:160,p:2,g:9,l:15},{n:'Riz complet cuit (150g)',k:165,p:4,g:35,l:1},
+  {n:'Patate douce (150g)',k:130,p:3,g:30,l:0},{n:'Noix (30g)',k:196,p:5,g:4,l:20},
+  {n:'Fromage blanc (100g)',k:77,p:8,g:5,l:3},{n:'Pain complet (1 tranche)',k:80,p:4,g:15,l:1},
+  {n:'Amandes (30g)',k:173,p:6,g:6,l:15},{n:'Houmous (2 cs)',k:70,p:2,g:6,l:4},
+  {n:'Épinards (100g)',k:23,p:3,g:4,l:0},{n:'Brocoli (150g)',k:51,p:4,g:10,l:0},
+  {n:'Pâtes complètes cuites (150g)',k:197,p:8,g:39,l:1},{n:'Quinoa cuit (150g)',k:222,p:8,g:39,l:4},
+  {n:'Tofu (100g)',k:144,p:17,g:3,l:9},{n:'Sardines (100g)',k:208,p:25,g:0,l:12},
+  {n:'Beurre de cacahuète (2cs)',k:190,p:8,g:6,l:16},{n:'Framboises (100g)',k:52,p:1,g:12,l:1},
+  {n:'Myrtilles (100g)',k:57,p:1,g:14,l:0},{n:'Chocolat noir 70% (20g)',k:120,p:2,g:10,l:8},
+];
+
+const RECIPES = [
+  {name:'Pâtes courgette ricotta',emoji:'🍝',time:18,kcal:480,tags:['leger','diner'],ing:['pâtes','courgette','ricotta']},
+  {name:'Bowl poulet avocat',emoji:'🥗',time:15,kcal:520,tags:['proteine','lunch'],ing:['poulet','avocat','riz']},
+  {name:'Omelette aux épinards',emoji:'🍳',time:8,kcal:280,tags:['rapide','proteine'],ing:['œufs','épinards']},
+  {name:'Porridge myrtilles',emoji:'🫐',time:5,kcal:320,tags:['rapide','leger'],ing:['avoine','myrtilles','lait']},
+  {name:'Lentilles curry',emoji:'🍛',time:25,kcal:390,tags:['proteine','diner'],ing:['lentilles','tomate','curry']},
+  {name:'Salade niçoise',emoji:'🥗',time:12,kcal:350,tags:['leger','lunch'],ing:['thon','œufs','salade']},
+  {name:'Smoothie banane amande',emoji:'🥤',time:3,kcal:290,tags:['rapide','leger'],ing:['banane','amandes','lait']},
+  {name:'Quinoa légumes rôtis',emoji:'🌾',time:30,kcal:420,tags:['leger','diner'],ing:['quinoa','poivron','courgette']},
+  {name:'Wrap poulet avocat',emoji:'🌯',time:10,kcal:460,tags:['rapide','proteine','lunch'],ing:['poulet','avocat','tortilla']},
+  {name:'Soupe potiron',emoji:'🎃',time:20,kcal:180,tags:['leger','diner'],ing:['potiron','oignon','crème']},
+];
+
+const TIPS = [
+  'Ajouter une poignée de feuilles vertes à ton repas du midi — zéro effort, max de vitamines.',
+  'Boire un verre d\'eau avant chaque repas réduit naturellement les portions sans y penser.',
+  'Une source de protéines à chaque repas = moins de fringales dans l\'après-midi.',
+  'L\'assiette colorée n\'est pas que esthétique : chaque couleur = des nutriments différents.',
+  'Le riz complet au lieu du blanc : même goût, 3x plus de fibres.',
+  'Manger lentement donne le temps à ton cerveau de signaler la satiété. 20 min minimum.',
+  'Un carré de chocolat noir après le dîner, c\'est autorisé et même bénéfique.',
+  'Les bonnes graisses (avocat, huile d\'olive) aident à absorber tes vitamines.',
+];
+
+const DAYS = ['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'];
+let state = {
+  name:'', goal:'', diet:'', obStep:1,
+  meals:[], water:0, steps:0,
+  ingredients:[], activeFilter:'all',
+  reminders:{water:true,meal:true,walk:false},
+  weekSteps:[3200,6800,7100,5400,8200,4600,0],
+  weekCals:[1650,1800,1420,1900,1600,1750,0]
+};
+
+function save(){localStorage.setItem('nori',JSON.stringify(state))}
+function load(){try{const d=localStorage.getItem('nori');if(d)state={...state,...JSON.parse(d)}}catch(e){}}
+load();
+
+// ONBOARDING
+let obStep=1;
+const obBtns={goalOpts,dietOpts};
+document.getElementById('obNext').addEventListener('click',()=>{
+  if(obStep===1){obStep=2;showObStep()}
+  else if(obStep===2){
+    const v=document.getElementById('nameInput').value.trim();
+    if(v){state.name=v;document.getElementById('ob-name-display').textContent=v;save()}
+    obStep=3;showObStep();
+  }
+  else if(obStep===3){obStep=4;showObStep()}
+  else if(obStep===4){obStep=5;showObStep()}
+  else{launchApp()}
+});
+document.getElementById('obSkip').addEventListener('click',launchApp);
+
+document.getElementById('goalOpts').querySelectorAll('.ob-opt').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.getElementById('goalOpts').querySelectorAll('.ob-opt').forEach(x=>x.classList.remove('selected'));
+    b.classList.add('selected');state.goal=b.dataset.val;save();
+  });
+});
+document.getElementById('dietOpts').querySelectorAll('.ob-opt').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.getElementById('dietOpts').querySelectorAll('.ob-opt').forEach(x=>x.classList.remove('selected'));
+    b.classList.add('selected');state.diet=b.dataset.val;save();
+  });
+});
+
+function showObStep(){
+  document.querySelectorAll('.ob-step').forEach(s=>s.classList.remove('active'));
+  document.getElementById('ob'+obStep).classList.add('active');
+  document.querySelectorAll('.ob-dot').forEach((d,i)=>{
+    d.classList.toggle('active',i<obStep);
+  });
+  const btn=document.getElementById('obNext');
+  btn.textContent=obStep===5?'Commencer mon aventure 🌿':'Continuer →';
+}
+
+function launchApp(){
+  if(!state.name)state.name='toi';
+  document.getElementById('onboarding').classList.remove('active');
+  document.getElementById('app').classList.add('active');
+  initApp();
+  if(state.meals.length===0&&state.steps===0){
+    state.steps=Math.floor(Math.random()*3000)+2000;
+    state.weekSteps[6]=state.steps;
+  }
+  renderAll();
+}
+
+if(state.name&&state.meals!==undefined){
+  launchApp();
+}
+
+function initApp(){
+  const h=new Date().getHours();
+  let greet=h<12?'Bonjour':'h<17?\'Bon après-midi'':'Bonsoir';
+  if(h<12)greet='Bonjour';else if(h<17)greet='Bon après-midi';else greet='Bonsoir';
+  document.getElementById('greetingText').textContent=greet+', '+state.name+' 🌿';
+  const days=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
+  const months=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+  const now=new Date();
+  document.getElementById('greetingDate').textContent=days[now.getDay()]+' '+now.getDate()+' '+months[now.getMonth()];
+  const av=state.name.charAt(0).toUpperCase();
+  document.getElementById('mainAvatar').textContent=av;
+  document.getElementById('profileAvatar').textContent=av;
+  document.getElementById('profileName').textContent=state.name;
+  const goalMap={'manger-mieux':'Manger mieux au quotidien','energie':'Avoir plus d\'énergie','equilibre':'Trouver l\'équilibre','poids':'Gérer mon poids sereinement'};
+  document.getElementById('profileGoal').textContent=goalMap[state.goal]||'Manger mieux au quotidien';
+  const dietMap={'tout':'Tout','vege':'Végétarien(ne)','vegan':'Vegan','sans-gluten':'Sans gluten'};
+  document.getElementById('prefDiet').textContent=dietMap[state.diet]||'Tout';
+  document.getElementById('tipText').textContent=TIPS[new Date().getDay()%TIPS.length];
+  buildWaterGrid();
+  buildWeekBars();
+  buildFilterBtns();
+  buildLearnTabs();
+  renderRecipes();
+}
+
+function renderAll(){
+  const totalCal=state.meals.reduce((s,m)=>s+m.k,0);
+  const totalP=state.meals.reduce((s,m)=>s+m.p,0);
+  const totalG=state.meals.reduce((s,m)=>s+m.g,0);
+  const totalL=state.meals.reduce((s,m)=>s+m.l,0);
+  const goal=1800,stepsGoal=8000;
+  const calPct=Math.min(totalCal/goal,1);
+  const stepsPct=Math.min(state.steps/stepsGoal,1);
+  const circ=238.8;
+
+  document.getElementById('calVal').textContent=totalCal;
+  document.getElementById('calRing').style.strokeDashoffset=circ-(circ*calPct);
+  document.getElementById('stepsVal').textContent=state.steps.toLocaleString('fr');
+  document.getElementById('stepsRing').style.strokeDashoffset=circ-(circ*stepsPct);
+  document.getElementById('macroP').textContent=totalP+'g';
+  document.getElementById('macroG').textContent=totalG+'g';
+  document.getElementById('macroL').textContent=totalL+'g';
+
+  document.getElementById('nutCalBig').innerHTML=totalCal+' <span style="font-size:16px;color:var(--muted)">kcal</span>';
+  document.getElementById('calBar').style.width=Math.round(calPct*100)+'%';
+  document.getElementById('nutP').textContent=totalP+'g';
+  document.getElementById('nutG').textContent=totalG+'g';
+  document.getElementById('nutL').textContent=totalL+'g';
+
+  document.getElementById('actStepsVal').textContent=state.steps.toLocaleString('fr');
+  document.getElementById('actStepsRing').style.strokeDashoffset=circ-(circ*stepsPct);
+  document.getElementById('actStepsBig').textContent=state.steps.toLocaleString('fr')+' pas';
+
+  const rem=stepsGoal-state.steps;
+  let msg='';
+  if(rem<=0)msg='🎉 Objectif atteint ! Bravo !';
+  else if(rem<1000)msg='Encore '+rem.toLocaleString('fr')+' pas — tu y es presque !';
+  else msg='Encore '+rem.toLocaleString('fr')+' pas — une promenade de '+(Math.round(rem/100))+' min !';
+  document.getElementById('stepsMsg').textContent=msg;
+  document.getElementById('actMsg').textContent=msg;
+  document.getElementById('homSteps').textContent=state.steps.toLocaleString('fr')+' pas';
+  const sp=Math.round(stepsPct*100);
+  document.getElementById('stepsBarHome').style.width=sp+'%';
+
+  renderMealsList();
+  updateWaterGrid();
+}
+
+function renderMealsList(){
+  const meals=state.meals;
+  const mealTypes=[{k:'breakfast',label:'Petit-déjeuner',emoji:'🥣',bg:'#FFF3E8'},{k:'lunch',label:'Déjeuner',emoji:'🥗',bg:'#EEF6EE'},{k:'snack',label:'Collation',emoji:'🍎',bg:'#F5F3EF'},{k:'dinner',label:'Dîner',emoji:'🌙',bg:'#F0EDE7'}];
+  const currentType=()=>{const h=new Date().getHours();if(h<10)return 'breakfast';if(h<15)return 'lunch';if(h<18)return 'snack';return 'dinner';};
+  const ct=currentType();
+  let html='';
+  meals.forEach(m=>{
+    const mt=mealTypes.find(t=>t.k===m.type)||mealTypes[0];
+    html+=`<div class="meal-row"><div class="meal-icon" style="background:${mt.bg}">${mt.emoji}</div><div style="flex:1"><p class="meal-name">${m.n}</p><p class="meal-time">${mt.label}</p></div><span class="meal-kcal">${m.k} kcal</span></div>`;
+  });
+  if(meals.length===0)html='<p style="font-size:13px;color:var(--muted);padding:10px 0">Aucun repas ajouté pour l\'instant.</p>';
+  document.getElementById('mealsList').innerHTML=html;
+  document.getElementById('nutMealsList').innerHTML=html;
+}
+
+function buildWaterGrid(){
+  const grid=document.getElementById('waterGrid');
+  grid.innerHTML='';
+  for(let i=0;i<8;i++){
+    const d=document.createElement('div');
+    d.className='w-dot'+(i<state.water?' filled':'');
+    d.textContent=i<state.water?'💧':'';
+    d.onclick=()=>{state.water=i<state.water?i:i+1;save();updateWaterGrid();};
+    grid.appendChild(d);
+  }
+  document.getElementById('waterCount').textContent=state.water+'/8 verres';
+}
+function updateWaterGrid(){
+  document.querySelectorAll('.w-dot').forEach((d,i)=>{
+    d.classList.toggle('filled',i<state.water);
+    d.textContent=i<state.water?'💧':'';
+  });
+  document.getElementById('waterCount').textContent=state.water+'/8 verres';
+}
+
+function buildWeekBars(){
+  const today=new Date().getDay();
+  ['weekBars','actWeekBars'].forEach(id=>{
+    const bars=document.getElementById(id);
+    if(!bars)return;
+    bars.innerHTML='';
+    const max=Math.max(...state.weekSteps,1);
+    state.weekSteps.forEach((v,i)=>{
+      const w=document.createElement('div');w.className='w-bar-wrap';
+      const b=document.createElement('div');b.className='w-bar'+(i===today?' today':'');
+      b.style.height=Math.round((v/max)*56)+'px';
+      w.appendChild(b);bars.appendChild(w);
+    });
+  });
+  ['weekLabels','actWeekLabels'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(!el)return;
+    el.innerHTML='';
+    const today=new Date().getDay();
+    state.weekSteps.forEach((_,i)=>{
+      const s=document.createElement('div');
+      s.style.cssText='flex:1;text-align:center;font-size:10px;color:var(--muted)';
+      s.textContent=DAYS[i];
+      if(i===today)s.style.color='var(--green)';
+      el.appendChild(s);
+    });
+  });
+}
+
+function buildFilterBtns(){
+  document.getElementById('filterRow').querySelectorAll('.filter-btn').forEach(b=>{
+    b.addEventListener('click',()=>{
+      document.querySelectorAll('.filter-btn').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active');
+      state.activeFilter=b.dataset.f;
+      renderRecipes();
+    });
+  });
+}
+
+function buildLearnTabs(){
+  document.getElementById('learnTabs').querySelectorAll('.ml-btn').forEach(b=>{
+    b.addEventListener('click',()=>{
+      document.querySelectorAll('.ml-btn').forEach(x=>{x.classList.remove('active');x.style.background='';x.style.borderColor='';x.style.color='';});
+      document.querySelectorAll('.ml-panel').forEach(p=>p.classList.remove('active'));
+      b.classList.add('active');
+      const colors={p:'#7AAB8C',g:'#E8A87C',l:'#7B9EC9',f:'#A89BC2',m:'#C4926A'};
+      const c=colors[b.dataset.ml]||'#7AAB8C';
+      b.style.background=c;b.style.borderColor=c;b.style.color='#fff';
+      const p=document.getElementById('ml-'+b.dataset.ml);
+      if(p)p.classList.add('active');
+    });
+  });
+}
+
+function renderRecipes(){
+  const list=document.getElementById('recipesList');
+  if(!list)return;
+  const ings=state.ingredients.map(i=>i.toLowerCase());
+  const f=state.activeFilter;
+  let filtered=RECIPES.filter(r=>f==='all'||r.tags.includes(f));
+  if(ings.length>0){
+    filtered=filtered.sort((a,b)=>{
+      const ma=a.ing.filter(i=>ings.some(u=>i.includes(u)||u.includes(i))).length;
+      const mb=b.ing.filter(i=>ings.some(u=>i.includes(u)||u.includes(i))).length;
+      return mb-ma;
+    });
+  }
+  list.innerHTML=filtered.map(r=>`
+    <div class="recipe-card">
+      <div class="recipe-thumb">${r.emoji}</div>
+      <div>
+        <p class="recipe-name">${r.name}</p>
+        <p class="recipe-meta">${r.time} min · ${r.kcal} kcal</p>
+        <div>${r.tags.map(t=>`<span class="tag ${t==='leger'||t==='rapide'?'tag-green':'tag-peach'}">${t}</span>`).join('')}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function addIngredient(){
+  const inp=document.getElementById('ingInput');
+  const v=inp.value.trim();
+  if(!v)return;
+  if(!state.ingredients.includes(v)){state.ingredients.push(v);save();}
+  inp.value='';
+  renderIngTags();
+  renderRecipes();
+}
+document.getElementById('ingInput').addEventListener('keydown',e=>{if(e.key==='Enter')addIngredient();});
+
+function renderIngTags(){
+  const wrap=document.getElementById('ingTags');
+  wrap.innerHTML=state.ingredients.map((ing,i)=>`<button class="ing-tag" onclick="removeIng(${i})">${ing}</button>`).join('');
+}
+
+function removeIng(i){state.ingredients.splice(i,1);save();renderIngTags();renderRecipes();}
+
+function openLogModal(){
+  document.getElementById('logModal').classList.add('open');
+  filterFoods();
+  setTimeout(()=>document.getElementById('foodSearch').focus(),300);
+}
+
+function closeModalOutside(e){if(e.target===document.getElementById('logModal'))closeModal();}
+function closeModal(){document.getElementById('logModal').classList.remove('open');}
+
+function filterFoods(){
+  const q=document.getElementById('foodSearch').value.toLowerCase();
+  const foods=FOODS.filter(f=>f.n.toLowerCase().includes(q));
+  const h=new Date().getHours();
+  const type=h<10?'breakfast':h<15?'lunch':h<18?'snack':'dinner';
+  document.getElementById('foodItems').innerHTML=foods.map(f=>`
+    <div class="food-item">
+      <div><p class="food-n">${f.n}</p><p class="food-k">${f.k} kcal · P:${f.p}g G:${f.g}g L:${f.l}g</p></div>
+      <button class="food-add" onclick='logFood(${JSON.stringify(f)},"${type}")'>+</button>
+    </div>
+  `).join('');
+}
+
+function logFood(f,type){
+  state.meals.push({...f,type});
+  state.weekCals[new Date().getDay()]=(state.weekCals[new Date().getDay()]||0)+f.k;
+  save();renderAll();closeModal();
+  document.getElementById('foodSearch').value='';
+}
+
+function saveSteps(){
+  const v=parseInt(document.getElementById('stepsInput').value);
+  if(v>=0&&v<=50000){state.steps=v;state.weekSteps[new Date().getDay()]=v;save();renderAll();buildWeekBars();}
+  document.getElementById('stepsInput').value='';
+}
+
+function switchTab(tab){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===tab));
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+tab));
+  if(tab==='recipes'){renderIngTags();renderRecipes();}
+}
+
+function toggleReminder(type){
+  state.reminders[type]=!state.reminders[type];
+  const btn=document.getElementById('toggle'+type.charAt(0).toUpperCase()+type.slice(1));
+  if(btn){btn.className='toggle '+(state.reminders[type]?'on':'off');}
+  save();
+}
+
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
